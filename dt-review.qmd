@@ -1,0 +1,73 @@
+---
+title: "Digital Twins Review"
+format: html
+editor: visual
+execute:
+  fig-width: 12
+  fig-height: 12
+  fig-dpi: 300
+---
+
+# Test
+
+```{r}
+
+if (!requireNamespace("pacman", quietly = TRUE))
+  install.packages("pacman")
+
+# load pkgs
+pacman::p_load( "vroom", "dplyr", "ggplot2", "tidyr" )
+
+# read the data
+base_data.df <- vroom( file = "corpus.tsv" ) |> as_tibble( )
+
+str( base_data.df )
+
+```
+
+```{r}
+# Make a plot for Data and Code Availability
+
+# Reshape data and plot
+databars.df <- base_data.df %>%
+  pivot_longer(
+    cols = c(`Transparent Data Availability`, `Code Availability`),
+    names_to = "Metric",
+    values_to = "Status"
+  ) %>%
+  count(Metric, Status)
+
+bars1.p <- ggplot( data = databars.df,
+          mapping = aes(x = Metric, y = n, fill = Status)) +
+  geom_col(width = 0.5) +
+  geom_text(
+    aes(label = n),
+    position = position_stack(vjust = 0.5), # Centers the count inside each stacked segment
+    color = "white",
+    fontface = "bold",
+    size = 4.5
+  ) +
+  coord_flip() + # Makes the bars horizontal
+  scale_fill_manual(values = c("No" = "#d95f02", "Yes" = "#1b9e77")) + # Adjust if you have other categories
+  labs(
+    title = "Data and Code Availability Across Papers (n = 28)",
+    x = NULL,
+    y = "Number of Papers",
+    fill = "Status"
+  ) +
+  theme_void(base_size = 13) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    legend.position = "top",
+    axis.text.y = element_text( )
+  )
+
+# Viz
+bars1.p
+
+# save as svg
+ggsave( plot = bars1.p,
+        filename = "availability_bars.svg",
+        width = 10, height = 7 )
+
+```
